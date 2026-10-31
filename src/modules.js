@@ -39,4 +39,6 @@ export const MODULES = [
 export const OWNER_OVERRIDES = {
 	identityotel: 'ralvarez-go',
 	contracts: 'ralvarez-apis',
+	identityclient: 'ralvarez-go',
+	notifierclient: 'ralvarez-go',
 }
