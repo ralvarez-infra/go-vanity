@@ -15,6 +15,7 @@ export const MODULES = [
 	'grpckit',
 	'identity',
 	'identityclient',
+	'identityotel',
 	'identitygin',
 	'mcpkit',
 	'natskit',
@@ -33,3 +34,8 @@ export const MODULES = [
 	'viperkit',
 	'webpush',
 ]
+
+// Modules whose repository is not under GITHUB_OWNER. Every other module uses it.
+export const OWNER_OVERRIDES = {
+	identityotel: 'ralvarez-go',
+}

@@ -2,7 +2,7 @@
 //
 // `go` sends `?go-get=1` and reads the <meta name="go-import"> tag, which names the
 // module prefix and the repository that holds it. A browser is redirected to pkg.go.dev.
-import { MODULES } from './modules.js'
+import { MODULES, OWNER_OVERRIDES } from './modules.js'
 
 const VANITY_HOST = 'go.ralvarez.dev'
 
@@ -47,7 +47,8 @@ export default {
 		if (!MODULES.includes(name)) {
 			return new Response('module not listed', { status: 404 })
 		}
-		const repository = `https://github.com/${env.GITHUB_OWNER}/${name}`
+		const owner = OWNER_OVERRIDES[name] ?? env.GITHUB_OWNER
+		const repository = `https://github.com/${owner}/${name}`
 
 		return new Response(goImportPage(name, repository), {
 			status: 200,

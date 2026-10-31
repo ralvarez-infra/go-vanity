@@ -64,3 +64,8 @@ test('without GITHUB_OWNER the Worker fails closed with a 500', async () => {
 	const res = await get('/identity/v3?go-get=1', undefined, {})
 	assert.equal(res.status, 500)
 })
+
+test('a module with an owner override is served from that owner', async () => {
+	const body = await (await get('/identityotel?go-get=1')).text()
+	assert.ok(body.includes('content="go.ralvarez.dev/identityotel git https://github.com/ralvarez-go/identityotel"'), body)
+})
