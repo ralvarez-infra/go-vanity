@@ -1,0 +1,50 @@
+version: '3'
+
+vars:
+  VANITY_HOST: go.ralvarez.dev
+  # A module that must resolve on the vanity host after every deploy.
+  CHECK_MODULE: identity
+
+tasks:
+  default:
+    desc: List all tasks
+    cmds:
+      - task --list
+
+  deps:install:
+    desc: Install the pinned dependencies (pnpm)
+    cmds:
+      - pnpm install
+
+  test:unit:
+    desc: Run the Worker unit tests (no network)
+    cmds:
+      - pnpm test
+
+  worker:build:
+    desc: Bundle the Worker without deploying it
+    cmds:
+      - pnpm exec wrangler deploy --dry-run --outdir .wrangler/dist
+
+  check:
+    desc: "Pre-commit gate: unit tests and a bundle build"
+    cmds:
+      - task: test:unit
+      - task: worker:build
+
+  worker:login:
+    desc: Authenticate Wrangler with the Cloudflare account (interactive)
+    cmds:
+      - pnpm exec wrangler login
+
+  worker:deploy:
+    desc: Deploy the Worker to the vanity host
+    deps: [check]
+    cmds:
+      - pnpm exec wrangler deploy
+
+  worker:verify:
+    desc: Check that the vanity host serves the go-import tag of CHECK_MODULE
+    cmds:
+      - 'curl -sf "https://{{.VANITY_HOST}}/{{.CHECK_MODULE}}/v3?go-get=1" | grep -q "name=\"go-import\""'
+      - 'echo "ok: {{.VANITY_HOST}}/{{.CHECK_MODULE}} serves its go-import tag"'

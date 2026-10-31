@@ -1,0 +1,13 @@
+name = "go-vanity"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+# The custom domain makes Cloudflare create the DNS record for `go` itself.
+routes = [
+	{ pattern = "go.ralvarez.dev", custom_domain = true },
+]
+
+# The GitHub account that owns the module repositories. Moving them to another
+# organization is this one value and a deploy; no import path changes.
+[vars]
+GITHUB_OWNER = "ralvarezdev"

@@ -1,0 +1,9 @@
+// The explicit allowlist of Go modules served under go.ralvarez.dev (ADR 0005).
+// One entry per module (a directory with a go.mod), never per subpackage.
+// A module that is not listed here does not resolve.
+//
+// The repository of a module is `https://github.com/<GITHUB_OWNER>/<name>`. The owner is an
+// env var (wrangler.toml), so moving the repositories to another organization is one value
+// and a deploy; no import path changes.
+// The vanity prefix is always `go.ralvarez.dev/<name>`, the repository root.
+export const MODULES = ['identity']

@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env.local
+
+# rsk symlinks into the machine-local registry cache; the manifest in .rsk/ is the source
+.claude/skills/

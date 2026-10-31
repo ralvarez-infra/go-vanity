@@ -1,0 +1,66 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import worker, { goImportPage, moduleName } from '../src/index.js'
+
+const env = { GITHUB_OWNER: 'ralvarezdev' }
+const get = (path, init, vars = env) => worker.fetch(new Request(`https://go.ralvarez.dev${path}`, init), vars)
+
+test('moduleName returns the first path segment', () => {
+	assert.equal(moduleName('/identity/v3/auth'), 'identity')
+	assert.equal(moduleName('/'), '')
+})
+
+test('go-get for a listed module serves the go-import tag for its repository', async () => {
+	const res = await get('/identity/v3?go-get=1')
+	assert.equal(res.status, 200)
+	assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8')
+	const body = await res.text()
+	assert.ok(
+		body.includes(
+			'<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarezdev/identity">',
+		),
+		body,
+	)
+})
+
+test('go-get for a package inside a listed module serves the module prefix, not the package', async () => {
+	const body = await (await get('/identity/v3/auth/postgres?go-get=1')).text()
+	assert.ok(body.includes('content="go.ralvarez.dev/identity git '), body)
+})
+
+test('go-get for an unlisted module is a 404', async () => {
+	const res = await get('/secret-repo/v1?go-get=1')
+	assert.equal(res.status, 404)
+})
+
+test('go-get for an empty path is a 404', async () => {
+	const res = await get('/?go-get=1')
+	assert.equal(res.status, 404)
+})
+
+test('a browser is redirected to pkg.go.dev', async () => {
+	const res = await get('/identity/v3', { redirect: 'manual' })
+	assert.equal(res.status, 302)
+	assert.equal(res.headers.get('location'), 'https://pkg.go.dev/go.ralvarez.dev/identity/v3')
+})
+
+test('methods other than GET and HEAD are refused', async () => {
+	const res = await get('/identity/v3?go-get=1', { method: 'POST' })
+	assert.equal(res.status, 405)
+	assert.equal(res.headers.get('allow'), 'GET, HEAD')
+})
+
+test('goImportPage names the vanity prefix and the repository', () => {
+	const page = goImportPage('identity', 'https://github.com/ralvarezdev/identity')
+	assert.ok(page.includes('<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarezdev/identity">'))
+})
+
+test('the repository follows GITHUB_OWNER, so moving the organization is one value', async () => {
+	const body = await (await get('/identity/v3?go-get=1', undefined, { GITHUB_OWNER: 'ralvarez-go' })).text()
+	assert.ok(body.includes('content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity"'), body)
+})
+
+test('without GITHUB_OWNER the Worker fails closed with a 500', async () => {
+	const res = await get('/identity/v3?go-get=1', undefined, {})
+	assert.equal(res.status, 500)
+})
