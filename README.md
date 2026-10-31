@@ -37,7 +37,7 @@ npx wrangler deploy
 
 ```sh
 curl -s "https://go.ralvarez.dev/identity/v3?go-get=1" | grep go-import
-# <meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarezdev/identity">
+# <meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity">
 
 curl -sI "https://go.ralvarez.dev/unlisted/v1?go-get=1" | head -1
 # HTTP/2 404
@@ -51,7 +51,7 @@ GOPROXY=direct go list -m go.ralvarez.dev/identity/v3@v3.0.0
 
 ## Private repository
 
-The repository `github.com/ralvarezdev/identity` is private today. The Go module proxy
+The repository `github.com/ralvarez-go/identity` is private today. The Go module proxy
 (`proxy.golang.org`) cannot read private repositories, so the vanity host alone does not
 make the module installable by others. Until the repository is public, a consumer needs:
 
@@ -59,7 +59,7 @@ make the module installable by others. Until the repository is public, a consume
 export GOPRIVATE=go.ralvarez.dev/*
 ```
 
-and git credentials for `github.com/ralvarezdev`. Publishing the repository is a
+and git credentials for `github.com/ralvarez-go`. Publishing the repository is a
 separate decision (ADR 0005, decision 6).
 
 ## Adding a module

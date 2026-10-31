@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import worker, { goImportPage, moduleName } from '../src/index.js'
 
-const env = { GITHUB_OWNER: 'ralvarezdev' }
+const env = { GITHUB_OWNER: 'ralvarez-go' }
 const get = (path, init, vars = env) => worker.fetch(new Request(`https://go.ralvarez.dev${path}`, init), vars)
 
 test('moduleName returns the first path segment', () => {
@@ -17,7 +17,7 @@ test('go-get for a listed module serves the go-import tag for its repository', a
 	const body = await res.text()
 	assert.ok(
 		body.includes(
-			'<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarezdev/identity">',
+			'<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity">',
 		),
 		body,
 	)
@@ -51,13 +51,13 @@ test('methods other than GET and HEAD are refused', async () => {
 })
 
 test('goImportPage names the vanity prefix and the repository', () => {
-	const page = goImportPage('identity', 'https://github.com/ralvarezdev/identity')
-	assert.ok(page.includes('<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarezdev/identity">'))
+	const page = goImportPage('identity', 'https://github.com/ralvarez-go/identity')
+	assert.ok(page.includes('<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity">'))
 })
 
 test('the repository follows GITHUB_OWNER, so moving the organization is one value', async () => {
-	const body = await (await get('/identity/v3?go-get=1', undefined, { GITHUB_OWNER: 'ralvarez-go' })).text()
-	assert.ok(body.includes('content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity"'), body)
+	const body = await (await get('/identity/v3?go-get=1', undefined, { GITHUB_OWNER: 'ralvarez-apis' })).text()
+	assert.ok(body.includes('content="go.ralvarez.dev/identity git https://github.com/ralvarez-apis/identity"'), body)
 })
 
 test('without GITHUB_OWNER the Worker fails closed with a 500', async () => {
@@ -68,4 +68,9 @@ test('without GITHUB_OWNER the Worker fails closed with a 500', async () => {
 test('a module with an owner override is served from that owner', async () => {
 	const body = await (await get('/identityotel?go-get=1')).text()
 	assert.ok(body.includes('content="go.ralvarez.dev/identityotel git https://github.com/ralvarez-go/identityotel"'), body)
+})
+
+test('a module moved outside GITHUB_OWNER keeps its override', async () => {
+	const body = await (await get('/contracts?go-get=1')).text()
+	assert.ok(body.includes('content="go.ralvarez.dev/contracts git https://github.com/ralvarez-apis/contracts"'), body)
 })

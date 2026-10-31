@@ -37,8 +37,5 @@ export const MODULES = [
 
 // Modules whose repository is not under GITHUB_OWNER. Every other module uses it.
 export const OWNER_OVERRIDES = {
-	identityotel: 'ralvarez-go',
 	contracts: 'ralvarez-apis',
-	identityclient: 'ralvarez-go',
-	notifierclient: 'ralvarez-go',
 }

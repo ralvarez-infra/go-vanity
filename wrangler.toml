@@ -10,4 +10,4 @@ routes = [
 # The GitHub account that owns the module repositories. Moving them to another
 # organization is this one value and a deploy; no import path changes.
 [vars]
-GITHUB_OWNER = "ralvarezdev"
+GITHUB_OWNER = "ralvarez-go"
