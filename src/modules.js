@@ -6,4 +6,30 @@
 // env var (wrangler.toml), so moving the repositories to another organization is one value
 // and a deploy; no import path changes.
 // The vanity prefix is always `go.ralvarez.dev/<name>`, the repository root.
-export const MODULES = ['identity']
+export const MODULES = [
+	'connectrpckit',
+	'contracts',
+	'corekit',
+	'email',
+	'ginkit',
+	'grpckit',
+	'identity',
+	'identityclient',
+	'identitygin',
+	'mcpkit',
+	'natskit',
+	'notifierclient',
+	'pgkit',
+	'protokit',
+	'ratelimit',
+	'repokit',
+	'resilience',
+	'restkit',
+	'sqlitekit',
+	'stylekit',
+	'svckit',
+	'termkit',
+	'tick',
+	'viperkit',
+	'webpush',
+]
