@@ -33,6 +33,7 @@ export const MODULES = [
 	'termkit',
 	'tick',
 	'viperkit',
+	'wailskit',
 	'webpush',
 ]
 
