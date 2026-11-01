@@ -20,6 +20,7 @@ export const MODULES = [
 	'mcpkit',
 	'natskit',
 	'notifierclient',
+	'outbox',
 	'pgkit',
 	'protokit',
 	'ratelimit',
