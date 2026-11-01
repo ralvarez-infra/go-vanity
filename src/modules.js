@@ -19,6 +19,7 @@ export const MODULES = [
 	'identitygin',
 	'mcpkit',
 	'natskit',
+	'notifier',
 	'notifierclient',
 	'outbox',
 	'pgkit',
