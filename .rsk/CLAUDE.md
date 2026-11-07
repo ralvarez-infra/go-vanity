@@ -1,1 +1,1 @@
-@../.claude/skills/rsk-guide/SKILL.md
+@SKILLS.md
