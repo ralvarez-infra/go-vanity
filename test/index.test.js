@@ -114,3 +114,8 @@ test('a browser on the second host goes to pkg.go.dev under that host', async ()
 	const res = await get('/identity/v3', { redirect: 'manual' }, env, 'go.ralva.dev')
 	assert.equal(res.headers.get('location'), 'https://pkg.go.dev/go.ralva.dev/identity/v3')
 })
+
+test('an app resolves to its repository in its own organization', async () => {
+	const body = await (await get('/ralvaskills/v3?go-get=1', undefined, env, 'go.ralva.dev')).text()
+	assert.ok(body.includes('content="go.ralva.dev/ralvaskills git https://github.com/ralvarez-ai/ralvaskills"'), body)
+})

@@ -36,11 +36,28 @@ export const MODULES = [
 	'viperkit',
 	'wailskit',
 	'webpush',
+	// Apps (go.ralva.dev/<name>); their repositories are under another organization.
+	'autobacklog',
+	'autoreports',
+	'ralvadocket',
+	'ralvafi',
+	'ralvagym',
+	'ralvapass',
+	'ralvasend',
+	'ralvaskills',
 ]
 
 // Modules whose repository is not under GITHUB_OWNER. Every other module uses it.
 export const OWNER_OVERRIDES = {
 	contracts: 'ralvarez-apis',
+	autobacklog: 'ralvarez-apps',
+	autoreports: 'ralvarez-apps',
+	ralvadocket: 'ralvarez-apps',
+	ralvafi: 'ralvarez-apps',
+	ralvagym: 'ralvarez-apps',
+	ralvapass: 'ralvarez-apps',
+	ralvasend: 'ralvarez-apps',
+	ralvaskills: 'ralvarez-ai',
 }
 
 // Modules pinned to one host, by name. Empty: every module resolves on every served host, so
