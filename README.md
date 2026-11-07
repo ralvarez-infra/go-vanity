@@ -12,7 +12,7 @@ then a deploy.
 
 - `src/index.js`: the Worker (`fetch` handler and the meta page).
 - `src/modules.js`: the allowlist of module names.
-- `wrangler.toml`: the custom domains, `VANITY_HOSTS` (the hosts it answers for, the first is the default) and `GITHUB_OWNER`, the account that owns the repositories. Hostnames live here and nowhere in `src/`.
+- `wrangler.toml`: the custom domains, `VANITY_HOSTS` (the hosts it answers for, the first is the default host) and `GITHUB_OWNER`, the account that owns the repositories. Hostnames live here and nowhere in `src/`.
 - `test/index.test.js`: unit tests of the handler, no network needed.
 
 ## Before the first deploy (owner, in Cloudflare)
@@ -86,4 +86,4 @@ No `import` in any Go module changes, because the import path is the vanity host
 ## Adding a host
 
 1. Add a route and the host to `VANITY_HOSTS` in `wrangler.toml`; deploy.
-2. A module resolves only on the host its `go.mod` declares: list it in `MODULE_HOSTS` (`src/modules.js`) when that is not the first host.
+2. A module resolves on every served host; pin it in `MODULE_HOSTS` (`src/modules.js`) only to restrict it to one (ADR 0002).

@@ -13,10 +13,12 @@ export function vanityHosts(env) {
 		.filter(Boolean)
 }
 
-// A module resolves only on the host its go.mod declares: the `go` command rejects a
-// repository whose module line differs from the path it was required under.
-export function hostOf(name, hosts) {
-	return MODULE_HOSTS[name] ?? hosts[0]
+// A module resolves on every served host unless MODULE_HOSTS pins it to one. The `go`
+// command rejects a version whose go.mod declares another path than the one required, so
+// a version resolves only under the host its own go.mod declares; serving both hosts lets
+// old tags keep working under the old host and new tags under the new one (ADR 0002).
+export function servesOn(name, host) {
+	return MODULE_HOSTS[name] === undefined || MODULE_HOSTS[name] === host
 }
 
 // The first path segment names the module; everything after it is a package path
@@ -65,7 +67,7 @@ export default {
 		}
 
 		const name = moduleName(url.pathname)
-		if (!MODULES.includes(name) || hostOf(name, hosts) !== host) {
+		if (!MODULES.includes(name) || !servesOn(name, host)) {
 			return new Response('module not listed', { status: 404 })
 		}
 		const owner = OWNER_OVERRIDES[name] ?? env.GITHUB_OWNER

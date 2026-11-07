@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import worker, { goImportPage, moduleName, vanityHosts } from '../src/index.js'
 import { MODULE_HOSTS } from '../src/modules.js'
 
-const env = { GITHUB_OWNER: 'ralvarez-go', VANITY_HOSTS: 'go.ralvarez.dev,go.ralva.dev' }
+const env = { GITHUB_OWNER: 'ralvarez-go', VANITY_HOSTS: 'go.ralva.dev,go.ralvarez.dev' }
 const get = (path, init, vars = env, host = 'go.ralvarez.dev') =>
 	worker.fetch(new Request(`https://${host}${path}`, init), vars)
 
@@ -92,14 +92,19 @@ test('a host that is not configured is a 404', async () => {
 	assert.equal(res.status, 404)
 })
 
-test('a module resolves only on the host it declares', async () => {
-	assert.equal((await get('/identity/v3?go-get=1', undefined, env, 'go.ralva.dev')).status, 404)
+test('a module resolves on every served host', async () => {
+	for (const host of ['go.ralva.dev', 'go.ralvarez.dev']) {
+		const res = await get('/identity/v3?go-get=1', undefined, env, host)
+		assert.equal(res.status, 200)
+		assert.ok((await res.text()).includes(`content="${host}/identity git `))
+	}
+})
+
+test('a module pinned in MODULE_HOSTS resolves only on that host', async () => {
 	MODULE_HOSTS.identity = 'go.ralva.dev'
 	try {
-		const res = await get('/identity/v3?go-get=1', undefined, env, 'go.ralva.dev')
-		assert.equal(res.status, 200)
-		assert.ok((await res.text()).includes('content="go.ralva.dev/identity git '))
-		assert.equal((await get('/identity/v3?go-get=1')).status, 404)
+		assert.equal((await get('/identity/v3?go-get=1', undefined, env, 'go.ralva.dev')).status, 200)
+		assert.equal((await get('/identity/v3?go-get=1', undefined, env, 'go.ralvarez.dev')).status, 404)
 	} finally {
 		delete MODULE_HOSTS.identity
 	}

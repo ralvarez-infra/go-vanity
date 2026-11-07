@@ -5,8 +5,7 @@
 // The repository of a module is `https://github.com/<GITHUB_OWNER>/<name>`. The owner is an
 // env var (wrangler.toml), so moving the repositories to another organization is one value
 // and a deploy; no import path changes.
-// The vanity prefix is `<host>/<name>`, the repository root; the host is the module's own
-// (MODULE_HOSTS) or the first of VANITY_HOSTS.
+// The vanity prefix is `<host>/<name>`, the repository root; the host is the one requested.
 export const MODULES = [
 	'connectrpckit',
 	'contracts',
@@ -44,7 +43,7 @@ export const OWNER_OVERRIDES = {
 	contracts: 'ralvarez-apis',
 }
 
-// Modules whose go.mod declares a host other than the first of VANITY_HOSTS, by name.
-// Empty today: every module declares the first host. A new module that declares another
-// configured host is listed here with that host.
+// Modules pinned to one host, by name. Empty: every module resolves on every served host, so
+// tags that declare either path keep working (docs/adr/0002). Pin a module only when it must
+// not be served on the other host.
 export const MODULE_HOSTS = {}

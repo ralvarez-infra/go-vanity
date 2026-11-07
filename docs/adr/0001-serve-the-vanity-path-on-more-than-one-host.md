@@ -1,6 +1,7 @@
 ---
 adr: 1
-status: accepted
+status: superseded
+superseded_by: 2
 date: 2026-11-07
 project: go-vanity
 related: ../../../../libraries/ralvarez-go/identity/docs/adr/0005-vanity-import-path-and-publication.md

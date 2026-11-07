@@ -14,6 +14,6 @@ routes = [
 # organization is this one value and a deploy; no import path changes.
 [vars]
 # Hosts the Worker answers for, comma separated; the first is the default of every module.
-VANITY_HOSTS = "go.ralvarez.dev,go.ralva.dev"
+VANITY_HOSTS = "go.ralva.dev,go.ralvarez.dev"
 
 GITHUB_OWNER = "ralvarez-go"
