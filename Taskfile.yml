@@ -1,7 +1,7 @@
 version: '3'
 
 vars:
-  VANITY_HOST: go.ralvarez.dev
+  # The host to verify is configuration: set VANITY_HOST in the environment (see README).
   # A module that must resolve on the vanity host after every deploy.
   CHECK_MODULE: identity
 
@@ -44,7 +44,9 @@ tasks:
       - pnpm exec wrangler deploy
 
   worker:verify:
-    desc: Check that the vanity host serves the go-import tag of CHECK_MODULE
+    desc: Check that the vanity host (VANITY_HOST) serves the go-import tag of CHECK_MODULE
+    requires:
+      vars: [VANITY_HOST]
     cmds:
       - 'curl -sf "https://{{.VANITY_HOST}}/{{.CHECK_MODULE}}/v3?go-get=1" | grep -q "name=\"go-import\""'
       - 'echo "ok: {{.VANITY_HOST}}/{{.CHECK_MODULE}} serves its go-import tag"'

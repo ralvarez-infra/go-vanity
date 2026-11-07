@@ -1,6 +1,6 @@
 # go-vanity
 
-The Cloudflare Worker behind `go.ralvarez.dev`, the vanity import host of ADR 0005
+The Cloudflare Worker behind the vanity import hosts (`go.ralvarez.dev`, and `go.ralva.dev` for modules that declare it; `docs/adr/0001-*`), the vanity import host of ADR 0005
 (`identity/docs/adr/0005-vanity-import-path-and-publication.md`). It answers the
 `?go-get=1` requests of the `go` command with a `go-import` meta tag that names the
 module prefix and its repository. A browser is redirected to pkg.go.dev.
@@ -12,7 +12,7 @@ then a deploy.
 
 - `src/index.js`: the Worker (`fetch` handler and the meta page).
 - `src/modules.js`: the allowlist of module names.
-- `wrangler.toml`: the custom domain `go.ralvarez.dev`, and `GITHUB_OWNER`, the account that owns the repositories.
+- `wrangler.toml`: the custom domains, `VANITY_HOSTS` (the hosts it answers for, the first is the default) and `GITHUB_OWNER`, the account that owns the repositories. Hostnames live here and nowhere in `src/`.
 - `test/index.test.js`: unit tests of the handler, no network needed.
 
 ## Before the first deploy (owner, in Cloudflare)
@@ -36,6 +36,7 @@ npx wrangler deploy
 ## Verify
 
 ```sh
+# VANITY_HOST is any host of VANITY_HOSTS: `VANITY_HOST=go.ralvarez.dev task worker:verify`
 curl -s "https://go.ralvarez.dev/identity/v3?go-get=1" | grep go-import
 # <meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity">
 
@@ -81,3 +82,8 @@ to `ralvarez-go`:
 3. Check with the `go-get` request above; the meta tag now names `ralvarez-go`.
 
 No `import` in any Go module changes, because the import path is the vanity host.
+
+## Adding a host
+
+1. Add a route and the host to `VANITY_HOSTS` in `wrangler.toml`; deploy.
+2. A module resolves only on the host its `go.mod` declares: list it in `MODULE_HOSTS` (`src/modules.js`) when that is not the first host.

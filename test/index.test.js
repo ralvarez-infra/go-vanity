@@ -1,9 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import worker, { goImportPage, moduleName } from '../src/index.js'
+import worker, { goImportPage, moduleName, vanityHosts } from '../src/index.js'
+import { MODULE_HOSTS } from '../src/modules.js'
 
-const env = { GITHUB_OWNER: 'ralvarez-go' }
-const get = (path, init, vars = env) => worker.fetch(new Request(`https://go.ralvarez.dev${path}`, init), vars)
+const env = { GITHUB_OWNER: 'ralvarez-go', VANITY_HOSTS: 'go.ralvarez.dev,go.ralva.dev' }
+const get = (path, init, vars = env, host = 'go.ralvarez.dev') =>
+	worker.fetch(new Request(`https://${host}${path}`, init), vars)
 
 test('moduleName returns the first path segment', () => {
 	assert.equal(moduleName('/identity/v3/auth'), 'identity')
@@ -51,12 +53,12 @@ test('methods other than GET and HEAD are refused', async () => {
 })
 
 test('goImportPage names the vanity prefix and the repository', () => {
-	const page = goImportPage('identity', 'https://github.com/ralvarez-go/identity')
+	const page = goImportPage('go.ralvarez.dev', 'identity', 'https://github.com/ralvarez-go/identity')
 	assert.ok(page.includes('<meta name="go-import" content="go.ralvarez.dev/identity git https://github.com/ralvarez-go/identity">'))
 })
 
 test('the repository follows GITHUB_OWNER, so moving the organization is one value', async () => {
-	const body = await (await get('/identity/v3?go-get=1', undefined, { GITHUB_OWNER: 'ralvarez-apis' })).text()
+	const body = await (await get('/identity/v3?go-get=1', undefined, { ...env, GITHUB_OWNER: 'ralvarez-apis' })).text()
 	assert.ok(body.includes('content="go.ralvarez.dev/identity git https://github.com/ralvarez-apis/identity"'), body)
 })
 
@@ -73,4 +75,37 @@ test('a module with an owner override is served from that owner', async () => {
 test('a module moved outside GITHUB_OWNER keeps its override', async () => {
 	const body = await (await get('/contracts?go-get=1')).text()
 	assert.ok(body.includes('content="go.ralvarez.dev/contracts git https://github.com/ralvarez-apis/contracts"'), body)
+})
+
+test('vanityHosts reads the comma list, trimmed and lowercased', () => {
+	assert.deepEqual(vanityHosts({ VANITY_HOSTS: ' Go.A.dev , go.b.dev ,' }), ['go.a.dev', 'go.b.dev'])
+	assert.deepEqual(vanityHosts({}), [])
+})
+
+test('without VANITY_HOSTS the Worker fails closed with a 500', async () => {
+	const res = await get('/identity/v3?go-get=1', undefined, { GITHUB_OWNER: 'ralvarez-go' })
+	assert.equal(res.status, 500)
+})
+
+test('a host that is not configured is a 404', async () => {
+	const res = await get('/identity/v3?go-get=1', undefined, env, 'go-vanity.example.workers.dev')
+	assert.equal(res.status, 404)
+})
+
+test('a module resolves only on the host it declares', async () => {
+	assert.equal((await get('/identity/v3?go-get=1', undefined, env, 'go.ralva.dev')).status, 404)
+	MODULE_HOSTS.identity = 'go.ralva.dev'
+	try {
+		const res = await get('/identity/v3?go-get=1', undefined, env, 'go.ralva.dev')
+		assert.equal(res.status, 200)
+		assert.ok((await res.text()).includes('content="go.ralva.dev/identity git '))
+		assert.equal((await get('/identity/v3?go-get=1')).status, 404)
+	} finally {
+		delete MODULE_HOSTS.identity
+	}
+})
+
+test('a browser on the second host goes to pkg.go.dev under that host', async () => {
+	const res = await get('/identity/v3', { redirect: 'manual' }, env, 'go.ralva.dev')
+	assert.equal(res.headers.get('location'), 'https://pkg.go.dev/go.ralva.dev/identity/v3')
 })

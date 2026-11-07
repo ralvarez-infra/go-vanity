@@ -2,12 +2,18 @@ name = "go-vanity"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
-# The custom domain makes Cloudflare create the DNS record for `go` itself.
+# The custom domains make Cloudflare create the DNS record for `go` itself. go.ralvarez.dev
+# is never retired: released tags of the libraries import it. Keep routes and VANITY_HOSTS
+# in step; a host in one and not the other answers 404.
 routes = [
 	{ pattern = "go.ralvarez.dev", custom_domain = true },
+	{ pattern = "go.ralva.dev", custom_domain = true },
 ]
 
 # The GitHub account that owns the module repositories. Moving them to another
 # organization is this one value and a deploy; no import path changes.
 [vars]
+# Hosts the Worker answers for, comma separated; the first is the default of every module.
+VANITY_HOSTS = "go.ralvarez.dev,go.ralva.dev"
+
 GITHUB_OWNER = "ralvarez-go"

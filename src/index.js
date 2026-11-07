@@ -1,10 +1,23 @@
-// Serves the go-import meta tags for the vanity host go.ralvarez.dev (ADR 0005).
+// Serves the go-import meta tags for the vanity hosts named in VANITY_HOSTS (wrangler.toml).
 //
 // `go` sends `?go-get=1` and reads the <meta name="go-import"> tag, which names the
 // module prefix and the repository that holds it. A browser is redirected to pkg.go.dev.
-import { MODULES, OWNER_OVERRIDES } from './modules.js'
+import { MODULES, MODULE_HOSTS, OWNER_OVERRIDES } from './modules.js'
 
-const VANITY_HOST = 'go.ralvarez.dev'
+// The hosts come from configuration, never from this file: VANITY_HOSTS is a comma list and
+// the first one is the default host of every module.
+export function vanityHosts(env) {
+	return (env.VANITY_HOSTS ?? '')
+		.split(',')
+		.map((h) => h.trim().toLowerCase())
+		.filter(Boolean)
+}
+
+// A module resolves only on the host its go.mod declares: the `go` command rejects a
+// repository whose module line differs from the path it was required under.
+export function hostOf(name, hosts) {
+	return MODULE_HOSTS[name] ?? hosts[0]
+}
 
 // The first path segment names the module; everything after it is a package path
 // inside that module and is not needed for the meta tag.
@@ -12,8 +25,8 @@ export function moduleName(pathname) {
 	return pathname.split('/').filter(Boolean)[0] ?? ''
 }
 
-export function goImportPage(name, repository) {
-	const prefix = `${VANITY_HOST}/${name}`
+export function goImportPage(host, name, repository) {
+	const prefix = `${host}/${name}`
 	return `<!doctype html>
 <html>
 <head>
@@ -32,25 +45,33 @@ export default {
 		if (!env.GITHUB_OWNER) {
 			return new Response('GITHUB_OWNER is not set', { status: 500 })
 		}
+		const hosts = vanityHosts(env)
+		if (hosts.length === 0) {
+			return new Response('VANITY_HOSTS is not set', { status: 500 })
+		}
 		if (request.method !== 'GET' && request.method !== 'HEAD') {
 			return new Response('method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
 		}
 
 		const url = new URL(request.url)
+		const host = url.hostname.toLowerCase()
+		if (!hosts.includes(host)) {
+			return new Response('host not served', { status: 404 })
+		}
 		const goGet = url.searchParams.get('go-get') === '1'
 
 		if (!goGet) {
-			return Response.redirect(`https://pkg.go.dev/${VANITY_HOST}${url.pathname}`, 302)
+			return Response.redirect(`https://pkg.go.dev/${host}${url.pathname}`, 302)
 		}
 
 		const name = moduleName(url.pathname)
-		if (!MODULES.includes(name)) {
+		if (!MODULES.includes(name) || hostOf(name, hosts) !== host) {
 			return new Response('module not listed', { status: 404 })
 		}
 		const owner = OWNER_OVERRIDES[name] ?? env.GITHUB_OWNER
 		const repository = `https://github.com/${owner}/${name}`
 
-		return new Response(goImportPage(name, repository), {
+		return new Response(goImportPage(host, name, repository), {
 			status: 200,
 			headers: {
 				'Content-Type': 'text/html; charset=utf-8',
