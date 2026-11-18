@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **The `ralvaledger` module (2026-11-17).** The ledger's client lives in a new repository under `ralvarez-apps`; the name is the first path segment, so `go.ralva.dev/ralvaledger/client` resolves with it. The library and the service follow at E9a/E10.
+
 ## [0.1.0] - 2026-11-07
 
 ### Added
