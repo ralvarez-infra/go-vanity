@@ -5,3 +5,6 @@ node_modules/
 
 # rsk symlinks into the machine-local registry cache; the manifest in .rsk/ is the source
 .claude/skills/
+
+# CodeGraph index (local; rebuild with `codegraph init`)
+.codegraph/
