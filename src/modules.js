@@ -18,6 +18,7 @@ export const MODULES = [
 	'notifierclient',
 	'repokit',
 	'stylekit',
+	'uns-contracts',
 	// Apps (go.ralva.dev/<name>); their repositories are under another organization.
 	'autobacklog',
 	'autoreports',
@@ -33,6 +34,7 @@ export const MODULES = [
 // Modules whose repository is not under GITHUB_OWNER. Every other module uses it.
 export const OWNER_OVERRIDES = {
 	contracts: 'ralvarez-apis',
+	'uns-contracts': 'ralvarez-apis',
 	autobacklog: 'ralvarez-apps',
 	autoreports: 'ralvarez-apps',
 	ralvadocket: 'ralvarez-apps',
