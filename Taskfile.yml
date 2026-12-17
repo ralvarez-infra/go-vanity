@@ -50,3 +50,8 @@ tasks:
     cmds:
       - 'curl -sf "https://{{.VANITY_HOST}}/{{.CHECK_MODULE}}/v3?go-get=1" | grep -q "name=\"go-import\""'
       - 'echo "ok: {{.VANITY_HOST}}/{{.CHECK_MODULE}} serves its go-import tag"'
+
+  test:capped:
+    desc: Run the suite under a memory, swap and CPU ceiling
+    cmds:
+      - systemd-run --user --scope -q -p MemoryMax={{.TEST_MEM | default "4G"}} -p MemorySwapMax={{.TEST_SWAP | default "1G"}} -p CPUQuota={{.TEST_CPU | default "200%"}} -- task test
