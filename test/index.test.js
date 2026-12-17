@@ -119,3 +119,8 @@ test('an app resolves to its repository in its own organization', async () => {
 	const body = await (await get('/ralvaskills/v3?go-get=1', undefined, env, 'go.ralva.dev')).text()
 	assert.ok(body.includes('content="go.ralva.dev/ralvaskills git https://github.com/ralvarez-ai/ralvaskills"'), body)
 })
+
+test('ralvabacklog resolves under ralvarez-apps', async () => {
+	const body = await (await get('/ralvabacklog/cmd/rbg?go-get=1', undefined, env, 'go.ralva.dev')).text()
+	assert.ok(body.includes('content="go.ralva.dev/ralvabacklog git https://github.com/ralvarez-apps/ralvabacklog"'), body)
+})

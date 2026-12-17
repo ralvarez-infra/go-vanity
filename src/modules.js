@@ -22,6 +22,7 @@ export const MODULES = [
 	// Apps (go.ralva.dev/<name>); their repositories are under another organization.
 	'autobacklog',
 	'autoreports',
+	'ralvabacklog',
 	'ralvadocket',
 	'ralvafi',
 	'ralvagym',
@@ -37,6 +38,7 @@ export const OWNER_OVERRIDES = {
 	'uns-contracts': 'ralvarez-apis',
 	autobacklog: 'ralvarez-apps',
 	autoreports: 'ralvarez-apps',
+	ralvabacklog: 'ralvarez-apps',
 	ralvadocket: 'ralvarez-apps',
 	ralvafi: 'ralvarez-apps',
 	ralvagym: 'ralvarez-apps',
