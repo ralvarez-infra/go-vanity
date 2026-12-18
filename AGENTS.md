@@ -7,6 +7,7 @@ One paragraph on what this repository is, who it serves, and what is out of scop
 - Build:
 - Test:
 - Lint:
+- `task scan:deps` — osv-scanner over every lockfile, all ecosystems (advisory; needs network).
 
 ## Layout
 

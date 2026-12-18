@@ -1,4 +1,6 @@
 [tools]
+# Cross-ecosystem lockfile vulnerability scan (task scan:deps).
+osv-scanner = "2.8.0"
 "github:ralvarez-ai/ralvaskills" = "3.11.0"
 node = "26"
 pnpm = "12"
