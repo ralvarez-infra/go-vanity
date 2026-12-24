@@ -124,3 +124,19 @@ test('ralvabacklog resolves under ralvarez-apps', async () => {
 	const body = await (await get('/ralvabacklog/cmd/rbg?go-get=1', undefined, env, 'go.ralva.dev')).text()
 	assert.ok(body.includes('content="go.ralva.dev/ralvabacklog git https://github.com/ralvarez-apps/ralvabacklog"'), body)
 })
+
+test('fx resolves under ralvarez-go', async () => {
+	const body = await (await get('/fx?go-get=1', undefined, env, 'go.ralva.dev')).text()
+	assert.ok(body.includes('content="go.ralva.dev/fx git https://github.com/ralvarez-go/fx"'), body)
+})
+
+test('ralvarates, ralvamedia and ralvacommerce resolve under ralvarez-apps', async () => {
+	for (const [path, repo] of [
+		['/ralvarates/client?go-get=1', 'ralvarates'],
+		['/ralvamedia/client?go-get=1', 'ralvamedia'],
+		['/ralvacommerce/client?go-get=1', 'ralvacommerce'],
+	]) {
+		const body = await (await get(path, undefined, env, 'go.ralva.dev')).text()
+		assert.ok(body.includes(`content="go.ralva.dev/${repo} git https://github.com/ralvarez-apps/${repo}"`), body)
+	}
+})
