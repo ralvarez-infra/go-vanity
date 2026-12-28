@@ -130,6 +130,11 @@ test('fx resolves under ralvarez-go', async () => {
 	assert.ok(body.includes('content="go.ralva.dev/fx git https://github.com/ralvarez-go/fx"'), body)
 })
 
+test('commerce resolves under ralvarez-go', async () => {
+	const body = await (await get('/commerce?go-get=1', undefined, env, 'go.ralva.dev')).text()
+	assert.ok(body.includes('content="go.ralva.dev/commerce git https://github.com/ralvarez-go/commerce"'), body)
+})
+
 test('ralvarates, ralvamedia and ralvacommerce resolve under ralvarez-apps', async () => {
 	for (const [path, repo] of [
 		['/ralvarates/client?go-get=1', 'ralvarates'],

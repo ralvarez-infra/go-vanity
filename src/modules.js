@@ -7,6 +7,7 @@
 // and a deploy; no import path changes.
 // The vanity prefix is `<host>/<name>`, the repository root; the host is the one requested.
 export const MODULES = [
+	'commerce',
 	'contracts',
 	'finance',
 	'fx',
