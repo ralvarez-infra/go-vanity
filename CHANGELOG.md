@@ -9,6 +9,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **The `ralvaledger` module (2026-11-17).** The ledger's client lives in a new repository under `ralvarez-apps`; the name is the first path segment, so `go.ralva.dev/ralvaledger/client` resolves with it. The library and the service follow at E9a/E10.
+- **The `MODULES_PRIVATE` Worker secret (2026-12-28).** Optional JSON (`modules`, `overrides`) merged into the allowlist per request, for modules whose repositories are not published. Unset or malformed means only the tracked modules resolve; a secret module fails closed with 404, never a 500. Tracked `OWNER_OVERRIDES` win on a name collision.
+
+### Changed
+
+- **The app modules left the tracked allowlist (2026-12-28).** The twelve `ralvarez-apps` modules moved from `src/modules.js` and `OWNER_OVERRIDES` to the `MODULES_PRIVATE` secret, so the public repository carries only the public allowlist. The libraries, `contracts`, `uns-contracts` and `ralvaskills` are unchanged; the secret must be set before the next deploy or those modules answer 404.
 
 ## [0.1.0] - 2026-11-07
 

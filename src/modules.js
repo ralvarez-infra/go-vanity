@@ -2,6 +2,11 @@
 // One entry per module (a directory with a go.mod), never per subpackage.
 // A module that is not listed here does not resolve.
 //
+// This file is the public face of the Worker: modules whose repositories are not published
+// (apps under another organization) are not listed here. They ride the MODULES_PRIVATE
+// Worker secret (JSON: {modules, overrides}), merged per request in index.js; see the
+// README, "Private modules (Worker secret)".
+//
 // The repository of a module is `https://github.com/<GITHUB_OWNER>/<name>`. The owner is an
 // env var (wrangler.toml), so moving the repositories to another organization is one value
 // and a deploy; no import path changes.
@@ -21,19 +26,6 @@ export const MODULES = [
 	'repokit',
 	'stylekit',
 	'uns-contracts',
-	// Apps (go.ralva.dev/<name>); their repositories are under another organization.
-	'autobacklog',
-	'autoreports',
-	'ralvabacklog',
-	'ralvacommerce',
-	'ralvadocket',
-	'ralvafi',
-	'ralvagym',
-	'ralvaledger',
-	'ralvamedia',
-	'ralvapass',
-	'ralvarates',
-	'ralvasend',
 	'ralvaskills',
 ]
 
@@ -41,18 +33,6 @@ export const MODULES = [
 export const OWNER_OVERRIDES = {
 	contracts: 'ralvarez-apis',
 	'uns-contracts': 'ralvarez-apis',
-	autobacklog: 'ralvarez-apps',
-	autoreports: 'ralvarez-apps',
-	ralvabacklog: 'ralvarez-apps',
-	ralvacommerce: 'ralvarez-apps',
-	ralvadocket: 'ralvarez-apps',
-	ralvafi: 'ralvarez-apps',
-	ralvagym: 'ralvarez-apps',
-	ralvaledger: 'ralvarez-apps',
-	ralvamedia: 'ralvarez-apps',
-	ralvapass: 'ralvarez-apps',
-	ralvarates: 'ralvarez-apps',
-	ralvasend: 'ralvarez-apps',
 	ralvaskills: 'ralvarez-ai',
 }
 

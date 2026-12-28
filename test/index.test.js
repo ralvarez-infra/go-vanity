@@ -7,6 +7,21 @@ const env = { GITHUB_OWNER: 'ralvarez-go', VANITY_HOSTS: 'go.ralva.dev,go.ralvar
 const get = (path, init, vars = env, host = 'go.ralvarez.dev') =>
 	worker.fetch(new Request(`https://${host}${path}`, init), vars)
 
+// The MODULES_PRIVATE secret in test form: apps under another organization, served
+// from the secret instead of the tracked allowlist.
+const privateEnv = {
+	...env,
+	MODULES_PRIVATE: JSON.stringify({
+		modules: ['ralvabacklog', 'ralvarates', 'ralvamedia', 'ralvacommerce', 'privatemod'],
+		overrides: {
+			ralvabacklog: 'ralvarez-apps',
+			ralvarates: 'ralvarez-apps',
+			ralvamedia: 'ralvarez-apps',
+			ralvacommerce: 'ralvarez-apps',
+		},
+	}),
+}
+
 test('moduleName returns the first path segment', () => {
 	assert.equal(moduleName('/identity/v3/auth'), 'identity')
 	assert.equal(moduleName('/'), '')
@@ -120,8 +135,8 @@ test('an app resolves to its repository in its own organization', async () => {
 	assert.ok(body.includes('content="go.ralva.dev/ralvaskills git https://github.com/ralvarez-ai/ralvaskills"'), body)
 })
 
-test('ralvabacklog resolves under ralvarez-apps', async () => {
-	const body = await (await get('/ralvabacklog/cmd/rbg?go-get=1', undefined, env, 'go.ralva.dev')).text()
+test('an app resolves under ralvarez-apps when the secret lists it', async () => {
+	const body = await (await get('/ralvabacklog/cmd/rbg?go-get=1', undefined, privateEnv, 'go.ralva.dev')).text()
 	assert.ok(body.includes('content="go.ralva.dev/ralvabacklog git https://github.com/ralvarez-apps/ralvabacklog"'), body)
 })
 
@@ -141,7 +156,32 @@ test('ralvarates, ralvamedia and ralvacommerce resolve under ralvarez-apps', asy
 		['/ralvamedia/client?go-get=1', 'ralvamedia'],
 		['/ralvacommerce/client?go-get=1', 'ralvacommerce'],
 	]) {
-		const body = await (await get(path, undefined, env, 'go.ralva.dev')).text()
+		const body = await (await get(path, undefined, privateEnv, 'go.ralva.dev')).text()
 		assert.ok(body.includes(`content="go.ralva.dev/${repo} git https://github.com/ralvarez-apps/${repo}"`), body)
 	}
+})
+
+test('an app module is a 404 without the secret', async () => {
+	const res = await get('/ralvabacklog?go-get=1', undefined, env, 'go.ralva.dev')
+	assert.equal(res.status, 404)
+})
+
+test('a secret module without an override resolves under GITHUB_OWNER', async () => {
+	const body = await (await get('/privatemod?go-get=1', undefined, privateEnv, 'go.ralva.dev')).text()
+	assert.ok(body.includes('content="go.ralva.dev/privatemod git https://github.com/ralvarez-go/privatemod"'), body)
+})
+
+test('a malformed MODULES_PRIVATE serves the tracked modules and 404s the secret ones', async () => {
+	const vars = { ...env, MODULES_PRIVATE: '{not json' }
+	assert.equal((await get('/identity/v3?go-get=1', undefined, vars)).status, 200)
+	assert.equal((await get('/ralvabacklog?go-get=1', undefined, vars)).status, 404)
+})
+
+test('a tracked owner override wins over the secret on a name collision', async () => {
+	const vars = {
+		...env,
+		MODULES_PRIVATE: JSON.stringify({ modules: ['contracts'], overrides: { contracts: 'evil-org' } }),
+	}
+	const body = await (await get('/contracts?go-get=1', undefined, vars)).text()
+	assert.ok(body.includes('content="go.ralvarez.dev/contracts git https://github.com/ralvarez-apis/contracts"'), body)
 })

@@ -38,6 +38,32 @@ export function moduleName(pathname) {
 	return pathname.split('/').filter(Boolean)[0] ?? ''
 }
 
+// The MODULES_PRIVATE secret: JSON `{modules: string[], overrides: {[name]: owner}}`.
+// It extends the tracked allowlist with modules whose repositories are not published
+// (apps under another organization). Unset or malformed means the tracked modules only;
+// a secret module then fails closed with 404, never a 500. Tracked OWNER_OVERRIDES win
+// over the secret's on a name collision; the tracked file stays the source of truth.
+export function privateModules(env) {
+	const empty = { modules: [], overrides: {} }
+	const raw = env.MODULES_PRIVATE
+	if (!raw) return empty
+	let parsed
+	try {
+		parsed = JSON.parse(raw)
+	} catch {
+		console.error('MODULES_PRIVATE is not valid JSON; serving only the tracked modules')
+		return empty
+	}
+	const modules = Array.isArray(parsed?.modules)
+		? parsed.modules.filter((name) => typeof name === 'string' && name.length > 0)
+		: []
+	const overrides =
+		parsed?.overrides !== null && typeof parsed?.overrides === 'object' && !Array.isArray(parsed.overrides)
+			? parsed.overrides
+			: {}
+	return { modules, overrides }
+}
+
 export function goImportPage(host, name, repository) {
 	const prefix = `${host}/${name}`
 	return `<!doctype html>
@@ -78,10 +104,11 @@ export default {
 		}
 
 		const name = moduleName(url.pathname)
-		if (!MODULES.includes(name) || !servesOn(name, host)) {
+		const priv = privateModules(env)
+		if ((!MODULES.includes(name) && !priv.modules.includes(name)) || !servesOn(name, host)) {
 			return errorRes('module not listed', 404)
 		}
-		const owner = OWNER_OVERRIDES[name] ?? env.GITHUB_OWNER
+		const owner = OWNER_OVERRIDES[name] ?? priv.overrides[name] ?? env.GITHUB_OWNER
 		const repository = repoUrl(owner, name)
 
 		return new Response(goImportPage(host, name, repository), {

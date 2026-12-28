@@ -15,3 +15,6 @@ node_modules/
 # Python/TS cache and build artifacts
 dist/
 coverage/
+
+# Staging copy of the MODULES_PRIVATE Worker secret payload; never committed
+modules.private.json

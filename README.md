@@ -6,12 +6,13 @@ The Cloudflare Worker behind the vanity import hosts (`go.ralvarez.dev`, and `go
 module prefix and its repository. A browser is redirected to pkg.go.dev.
 
 Only modules listed in `src/modules.js` resolve. Adding a module is one line there,
-then a deploy.
+then a deploy. Modules whose repositories are not published ride the `MODULES_PRIVATE`
+Worker secret instead of the tracked list ([Private modules](#private-modules-worker-secret)).
 
 ## Layout
 
-- `src/index.js`: the Worker (`fetch` handler and the meta page).
-- `src/modules.js`: the allowlist of module names.
+- `src/index.js`: the Worker (`fetch` handler, the meta page, the `MODULES_PRIVATE` merge).
+- `src/modules.js`: the public allowlist of module names.
 - `wrangler.toml`: the custom domains, `VANITY_HOSTS` (the hosts it answers for, the first is the default host) and `GITHUB_OWNER`, the account that owns the repositories. Hostnames live here and nowhere in `src/`.
 - `test/index.test.js`: unit tests of the handler, no network needed.
 
@@ -71,6 +72,37 @@ separate decision (ADR 0005, decision 6).
 3. Verify with the `go-get` request above.
 
 The name is the first path segment only. Subpackages never get their own entry.
+
+A module whose repository is not published (an app under another organization) does
+**not** go in this file: it goes in the `MODULES_PRIVATE` secret below.
+
+## Private modules (Worker secret)
+
+The tracked allowlist is the public face of the Worker. Modules whose repositories are
+not published — apps under another organization — are served from the `MODULES_PRIVATE`
+Worker secret, JSON with two optional keys:
+
+```json
+{
+	"modules": ["exampleapp", "anotherapp"],
+	"overrides": { "exampleapp": "example-org" }
+}
+```
+
+- `modules` extends the allowlist; a module listed nowhere answers 404.
+- `overrides` maps a module to a GitHub owner other than `GITHUB_OWNER`. The tracked
+  `OWNER_OVERRIDES` win on a name collision; the tracked file stays the source of truth.
+
+The secret is optional: unset, or malformed JSON, means only the tracked modules resolve
+(a secret module fails closed with 404, never a 500). It survives deploys; set it once:
+
+```sh
+cat modules.private.json | npx wrangler secret put MODULES_PRIVATE
+```
+
+`modules.private.json` is the gitignored staging copy of the payload — it never enters
+the repository. For local `wrangler dev`, put the same JSON in `.dev.vars` as
+`MODULES_PRIVATE=<the JSON on one line>`.
 
 ## Moving the repositories to another organization
 
