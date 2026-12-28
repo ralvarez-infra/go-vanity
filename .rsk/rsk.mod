@@ -7,6 +7,7 @@ pinned = ["rsk-guide", "commit-author", "docs-architect", "token-economy", "repo
   blast-radius-reviewer = "*"
   comment-hygiene = "*"
   commit-author = "*"
+  d2-architect = "*"
   docs-architect = "*"
   guardrail-builder = "*"
   repo-tooling-architect = "*"
