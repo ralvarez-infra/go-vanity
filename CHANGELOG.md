@@ -13,7 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- **The app modules left the tracked allowlist (2026-12-28).** The twelve `ralvarez-apps` modules moved from `src/modules.js` and `OWNER_OVERRIDES` to the `MODULES_PRIVATE` secret, so the public repository carries only the public allowlist. The libraries, `contracts`, `uns-contracts` and `ralvaskills` are unchanged; the secret must be set before the next deploy or those modules answer 404.
+- **The app and contracts modules left the tracked allowlist (2026-12-28).** The twelve `ralvarez-apps` modules and the two `ralvarez-apis` modules (`contracts`, `uns-contracts`) moved from `src/modules.js` and `OWNER_OVERRIDES` to the `MODULES_PRIVATE` secret, so the tracked list holds only the modules under `GITHUB_OWNER` plus `ralvaskills`. The secret must be set before the next deploy or those modules answer 404.
 
 ## [0.1.0] - 2026-11-07
 

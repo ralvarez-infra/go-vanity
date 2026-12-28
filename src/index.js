@@ -40,9 +40,10 @@ export function moduleName(pathname) {
 
 // The MODULES_PRIVATE secret: JSON `{modules: string[], overrides: {[name]: owner}}`.
 // It extends the tracked allowlist with modules whose repositories are not published
-// (apps under another organization). Unset or malformed means the tracked modules only;
-// a secret module then fails closed with 404, never a 500. Tracked OWNER_OVERRIDES win
-// over the secret's on a name collision; the tracked file stays the source of truth.
+// (apps or APIs under another organization). Unset or malformed means the tracked
+// modules only; a secret module then fails closed with 404, never a 500. Tracked
+// OWNER_OVERRIDES win over the secret's on a name collision; the tracked file stays
+// the source of truth.
 export function privateModules(env) {
 	const empty = { modules: [], overrides: {} }
 	const raw = env.MODULES_PRIVATE

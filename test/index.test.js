@@ -7,17 +7,19 @@ const env = { GITHUB_OWNER: 'ralvarez-go', VANITY_HOSTS: 'go.ralva.dev,go.ralvar
 const get = (path, init, vars = env, host = 'go.ralvarez.dev') =>
 	worker.fetch(new Request(`https://${host}${path}`, init), vars)
 
-// The MODULES_PRIVATE secret in test form: apps under another organization, served
-// from the secret instead of the tracked allowlist.
+// The MODULES_PRIVATE secret in test form: apps and APIs under other organizations,
+// served from the secret instead of the tracked allowlist.
 const privateEnv = {
 	...env,
 	MODULES_PRIVATE: JSON.stringify({
-		modules: ['ralvabacklog', 'ralvarates', 'ralvamedia', 'ralvacommerce', 'privatemod'],
+		modules: ['ralvabacklog', 'ralvarates', 'ralvamedia', 'ralvacommerce', 'contracts', 'uns-contracts', 'privatemod'],
 		overrides: {
 			ralvabacklog: 'ralvarez-apps',
 			ralvarates: 'ralvarez-apps',
 			ralvamedia: 'ralvarez-apps',
 			ralvacommerce: 'ralvarez-apps',
+			contracts: 'ralvarez-apis',
+			'uns-contracts': 'ralvarez-apis',
 		},
 	}),
 }
@@ -87,9 +89,17 @@ test('a module with an owner override is served from that owner', async () => {
 	assert.ok(body.includes('content="go.ralvarez.dev/identityotel git https://github.com/ralvarez-go/identityotel"'), body)
 })
 
-test('a module moved outside GITHUB_OWNER keeps its override', async () => {
-	const body = await (await get('/contracts?go-get=1')).text()
-	assert.ok(body.includes('content="go.ralvarez.dev/contracts git https://github.com/ralvarez-apis/contracts"'), body)
+test('the contracts modules resolve under ralvarez-apis only with the secret', async () => {
+	for (const path of ['/contracts?go-get=1', '/uns-contracts?go-get=1']) {
+		assert.equal((await get(path, undefined, env)).status, 404)
+	}
+	for (const [path, repo] of [
+		['/contracts?go-get=1', 'contracts'],
+		['/uns-contracts?go-get=1', 'uns-contracts'],
+	]) {
+		const body = await (await get(path, undefined, privateEnv)).text()
+		assert.ok(body.includes(`content="go.ralvarez.dev/${repo} git https://github.com/ralvarez-apis/${repo}"`), body)
+	}
 })
 
 test('vanityHosts reads the comma list, trimmed and lowercased', () => {
@@ -180,8 +190,8 @@ test('a malformed MODULES_PRIVATE serves the tracked modules and 404s the secret
 test('a tracked owner override wins over the secret on a name collision', async () => {
 	const vars = {
 		...env,
-		MODULES_PRIVATE: JSON.stringify({ modules: ['contracts'], overrides: { contracts: 'evil-org' } }),
+		MODULES_PRIVATE: JSON.stringify({ modules: ['ralvaskills'], overrides: { ralvaskills: 'evil-org' } }),
 	}
-	const body = await (await get('/contracts?go-get=1', undefined, vars)).text()
-	assert.ok(body.includes('content="go.ralvarez.dev/contracts git https://github.com/ralvarez-apis/contracts"'), body)
+	const body = await (await get('/ralvaskills?go-get=1', undefined, vars, 'go.ralva.dev')).text()
+	assert.ok(body.includes('content="go.ralva.dev/ralvaskills git https://github.com/ralvarez-ai/ralvaskills"'), body)
 })

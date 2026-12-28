@@ -73,14 +73,14 @@ separate decision (ADR 0005, decision 6).
 
 The name is the first path segment only. Subpackages never get their own entry.
 
-A module whose repository is not published (an app under another organization) does
-**not** go in this file: it goes in the `MODULES_PRIVATE` secret below.
+A module whose repository is not published (an app or an API under another organization)
+does **not** go in this file: it goes in the `MODULES_PRIVATE` secret below.
 
 ## Private modules (Worker secret)
 
 The tracked allowlist is the public face of the Worker. Modules whose repositories are
-not published — apps under another organization — are served from the `MODULES_PRIVATE`
-Worker secret, JSON with two optional keys:
+not published — apps or APIs under another organization — are served from the
+`MODULES_PRIVATE` Worker secret, JSON with two optional keys:
 
 ```json
 {

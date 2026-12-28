@@ -2,10 +2,10 @@
 // One entry per module (a directory with a go.mod), never per subpackage.
 // A module that is not listed here does not resolve.
 //
-// This file is the public face of the Worker: modules whose repositories are not published
-// (apps under another organization) are not listed here. They ride the MODULES_PRIVATE
-// Worker secret (JSON: {modules, overrides}), merged per request in index.js; see the
-// README, "Private modules (Worker secret)".
+// This file is the public face of the Worker: modules whose repositories are not
+// published (apps or APIs under another organization) are not listed here. They ride
+// the MODULES_PRIVATE Worker secret (JSON: {modules, overrides}), merged per request
+// in index.js; see the README, "Private modules (Worker secret)".
 //
 // The repository of a module is `https://github.com/<GITHUB_OWNER>/<name>`. The owner is an
 // env var (wrangler.toml), so moving the repositories to another organization is one value
@@ -13,7 +13,6 @@
 // The vanity prefix is `<host>/<name>`, the repository root; the host is the one requested.
 export const MODULES = [
 	'commerce',
-	'contracts',
 	'finance',
 	'fx',
 	'identity',
@@ -25,14 +24,11 @@ export const MODULES = [
 	'notifierclient',
 	'repokit',
 	'stylekit',
-	'uns-contracts',
 	'ralvaskills',
 ]
 
 // Modules whose repository is not under GITHUB_OWNER. Every other module uses it.
 export const OWNER_OVERRIDES = {
-	contracts: 'ralvarez-apis',
-	'uns-contracts': 'ralvarez-apis',
 	ralvaskills: 'ralvarez-ai',
 }
 
