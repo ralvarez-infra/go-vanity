@@ -12,3 +12,9 @@ Audit 2026-12-27 — Constants & magic values.
 - `src/index.js:80` — `public, max-age=300` inline — `CACHE_CONTROL` constant.
 
 Source: repo-audit-2026-12-27/cluster reports
+
+## Resolution (2026-12-28): fixed
+
+Added `PKG_GO_DEV` and `CACHE_CONTROL` constants and a `repoUrl(owner, name)`
+builder in `src/index.js`; the inline literals now reference them. 23/23 unit
+tests pass.

@@ -4,6 +4,17 @@
 // module prefix and the repository that holds it. A browser is redirected to pkg.go.dev.
 import { MODULES, MODULE_HOSTS, OWNER_OVERRIDES } from './modules.js'
 
+const PKG_GO_DEV = 'https://pkg.go.dev'
+const CACHE_CONTROL = 'public, max-age=300'
+
+function errorRes(body, status) {
+	return new Response(body, { status })
+}
+
+function repoUrl(owner, name) {
+	return `https://github.com/${owner}/${name}`
+}
+
 // The hosts come from configuration, never from this file: VANITY_HOSTS is a comma list and
 // the first one is the default host of every module.
 export function vanityHosts(env) {
@@ -36,7 +47,7 @@ export function goImportPage(host, name, repository) {
 <meta name="go-import" content="${prefix} git ${repository}">
 </head>
 <body>
-<a href="https://pkg.go.dev/${prefix}">${prefix}</a>
+<a href="${PKG_GO_DEV}/${prefix}">${prefix}</a>
 </body>
 </html>
 `
@@ -45,11 +56,11 @@ export function goImportPage(host, name, repository) {
 export default {
 	async fetch(request, env) {
 		if (!env.GITHUB_OWNER) {
-			return new Response('GITHUB_OWNER is not set', { status: 500 })
+			return errorRes('GITHUB_OWNER is not set', 500)
 		}
 		const hosts = vanityHosts(env)
 		if (hosts.length === 0) {
-			return new Response('VANITY_HOSTS is not set', { status: 500 })
+			return errorRes('VANITY_HOSTS is not set', 500)
 		}
 		if (request.method !== 'GET' && request.method !== 'HEAD') {
 			return new Response('method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })
@@ -58,26 +69,26 @@ export default {
 		const url = new URL(request.url)
 		const host = url.hostname.toLowerCase()
 		if (!hosts.includes(host)) {
-			return new Response('host not served', { status: 404 })
+			return errorRes('host not served', 404)
 		}
 		const goGet = url.searchParams.get('go-get') === '1'
 
 		if (!goGet) {
-			return Response.redirect(`https://pkg.go.dev/${host}${url.pathname}`, 302)
+			return Response.redirect(`${PKG_GO_DEV}/${host}${url.pathname}`, 302)
 		}
 
 		const name = moduleName(url.pathname)
 		if (!MODULES.includes(name) || !servesOn(name, host)) {
-			return new Response('module not listed', { status: 404 })
+			return errorRes('module not listed', 404)
 		}
 		const owner = OWNER_OVERRIDES[name] ?? env.GITHUB_OWNER
-		const repository = `https://github.com/${owner}/${name}`
+		const repository = repoUrl(owner, name)
 
 		return new Response(goImportPage(host, name, repository), {
 			status: 200,
 			headers: {
 				'Content-Type': 'text/html; charset=utf-8',
-				'Cache-Control': 'public, max-age=300',
+				'Cache-Control': CACHE_CONTROL,
 			},
 		})
 	},
