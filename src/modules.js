@@ -24,6 +24,7 @@ export const MODULES = [
 	'notifierclient',
 	'repokit',
 	'stylekit',
+	'vefx',
 	'ralvaskills',
 ]
 
