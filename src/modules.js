@@ -20,6 +20,7 @@ export const MODULES = [
 	'identityotel',
 	'identitygin',
 	'lib',
+	'media',
 	'notifier',
 	'notifierclient',
 	'repokit',
